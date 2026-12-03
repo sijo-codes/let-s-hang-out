@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hang Out?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,600&family=Nunito+Sans:wght@500;700;800&display=swap">
+<style>
+  :root{
+    --bg: #fff1e6;
+    --card: #fffaf4;
+    --ink: #3b1f36;
+    --ink-dim: #8a6b7a;
+    --coral: #ff7a7a;
+    --coral-dark: #e85d5d;
+    --gold: #ffb84d;
+    --blush: #ffd9d9;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  *{ box-sizing: border-box; }
+
+  html, body{ height: 100%; margin: 0; }
+
+  body{
+    background:
+      radial-gradient(circle at 15% 10%, #ffd9d955 0%, transparent 45%),
+      radial-gradient(circle at 85% 90%, #ffb84d33 0%, transparent 50%),
+      var(--bg);
+    color: var(--ink);
+    font-family: 'Nunito Sans', ui-sans-serif, system-ui, sans-serif;
+    min-height: 100%;
+    padding-inline: 16px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .shell{
+    width: 100%;
+    max-width: 400px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    padding-block: 22px;
+  }
+
+  .dots-progress{ display: flex; gap: 6px; }
+
+  .dots-progress .dot{
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #3b1f3625;
+    transition: background 0.3s ease, transform 0.3s ease;
+  }
+
+  .dots-progress .dot.active{ background: var(--coral); transform: scale(1.3); }
+
+  .card{
+    position: relative;
+    width: 100%;
+    background: var(--card);
+    border: 1px solid #00000010;
+    border-radius: 24px;
+    box-shadow: 0 30px 60px -25px #3b1f3633, 0 2px 6px #3b1f3614;
+    padding: 30px 26px 28px;
+    text-align: center;
+    overflow: hidden;
+    min-height: 420px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .step{ display: none; flex: 1; flex-direction: column; }
+  .step.active{ display: flex; animation: fadeSlide 0.45s ease; }
+
+  @keyframes fadeSlide{
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .eyebrow{
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+    margin: 0 0 10px;
+  }
+
+  h1{
+    font-family: 'Fraunces', Georgia, serif;
+    font-style: italic;
+    font-weight: 600;
+    font-size: clamp(1.4rem, 7vw, 1.75rem);
+    line-height: 1.25;
+    margin: 0 0 10px;
+    text-wrap: balance;
+  }
+
+  .sub{ color: var(--ink-dim); font-size: 0.9rem; line-height: 1.5; margin: 0 0 16px; }
+
+  .spacer{ flex: 1; }
+
+  .primary-btn{
+    font-family: 'Nunito Sans', sans-serif;
+    font-weight: 800;
+    font-size: 1.02rem;
+    color: #fff;
+    background: linear-gradient(165deg, var(--coral), var(--coral-dark));
+    border: none;
+    border-radius: 999px;
+    padding: 13px 28px;
+    cursor: pointer;
+    box-shadow: 0 10px 24px -10px #e85d5d80;
+    transition: transform 0.15s ease, opacity 0.3s ease;
+    align-self: center;
+    margin-top: auto;
+  }
+
+  .primary-btn:active{ transform: scale(0.96); }
+  .primary-btn:disabled{ opacity: 0.6; cursor: default; }
+
+  .continue-btn{ opacity: 0; transform: translateY(6px); pointer-events: none; }
+  .continue-btn.show{
+    opacity: 1; transform: translateY(0); pointer-events: auto;
+    transition: opacity 0.35s ease, transform 0.35s ease;
+  }
+
+  .hero-emoji{ font-size: 2.4rem; margin-bottom: 4px; }
+
+  .wave-btn{
+    font-size: 3.1rem;
+    background: none;
+    border: none;
+    cursor: pointer;
+    margin: 6px auto 4px;
+    line-height: 1;
+    -webkit-tap-highlight-color: transparent;
+    animation: idleWiggle 2.6s ease-in-out infinite;
+  }
+
+  @keyframes idleWiggle{
+    0%, 80%, 100% { transform: rotate(0deg); }
+    85% { transform: rotate(-12deg); }
+    90% { transform: rotate(10deg); }
+    95% { transform: rotate(-6deg); }
+  }
+
+  @keyframes tapPop{
+    0% { transform: scale(1) rotate(0deg); }
+    40% { transform: scale(1.3) rotate(-14deg); }
+    100% { transform: scale(1) rotate(0deg); }
+  }
+
+  .tap-caption{ min-height: 1.3em; font-size: 0.86rem; color: var(--gold); font-weight: 700; margin: 4px 0 0; }
+
+  .chip-row{ display: flex; flex-direction: column; gap: 9px; margin-bottom: 10px; }
+
+  .chip{
+    font-family: 'Nunito Sans', sans-serif;
+    font-weight: 700;
+    font-size: 0.93rem;
+    color: var(--ink);
+    background: #fff;
+    border: 1.5px solid #00000014;
+    border-radius: 14px;
+    padding: 12px 14px;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background 0.2s ease, transform 0.15s ease;
+  }
+
+  .chip:active{ transform: scale(0.98); }
+  .chip.chosen{ background: var(--blush); border-color: var(--coral); color: var(--coral-dark); }
+  .chip:disabled:not(.chosen){ opacity: 0.45; }
+
+  .reaction{ min-height: 1.3em; font-size: 0.86rem; color: var(--gold); font-weight: 700; margin: 0 0 14px; }
+
+  .versus-row{ display: flex; gap: 10px; margin-bottom: 10px; }
+
+  .versus-btn{
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    background: #fff;
+    border: 1.5px solid #00000014;
+    border-radius: 16px;
+    padding: 18px 8px;
+    cursor: pointer;
+    font-family: 'Nunito Sans', sans-serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: var(--ink);
+    transition: border-color 0.2s ease, background 0.2s ease, transform 0.15s ease;
+  }
+
+  .versus-btn .vemoji{ font-size: 1.9rem; }
+  .versus-btn:active{ transform: scale(0.96); }
+  .versus-btn.picked{ background: var(--blush); border-color: var(--coral); color: var(--coral-dark); }
+
+  .meter-wrap{ display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .meter-track{ flex: 1; height: 16px; background: var(--blush); border-radius: 999px; overflow: hidden; }
+
+  .meter-fill{
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--gold), var(--coral));
+    border-radius: 999px;
+    transition: width 0.25s cubic-bezier(.3,1.4,.6,1);
+  }
+
+  .meter-pct{
+    font-weight: 800; font-size: 0.85rem; color: var(--coral-dark);
+    min-width: 2.6em; text-align: right; font-variant-numeric: tabular-nums;
+  }
+
+  .meter-caption{ min-height: 1.3em; font-size: 0.8rem; color: var(--ink-dim); font-weight: 700; margin: 0 0 12px; }
+
+  .tap-stage{ position: relative; margin: 4px auto 18px; width: 108px; height: 108px; }
+
+  .tap-btn{
+    font-family: 'Nunito Sans', sans-serif;
+    font-weight: 800;
+    font-size: 1.35rem;
+    color: #fff;
+    background: radial-gradient(circle at 35% 30%, var(--coral), var(--coral-dark));
+    border: none;
+    border-radius: 50%;
+    width: 108px;
+    height: 108px;
+    cursor: pointer;
+    box-shadow: 0 14px 26px -12px #e85d5d90;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .tap-btn.pulse{ animation: tapPulse 0.22s ease; }
+
+  @keyframes tapPulse{
+    0% { transform: scale(1); }
+    40% { transform: scale(0.88); }
+    100% { transform: scale(1); }
+  }
+
+  .tap-btn:disabled{ opacity: 0.55; }
+
+  .popup-plus{
+    position: absolute;
+    left: 50%;
+    top: 10%;
+    transform: translate(-50%, 0);
+    font-weight: 800;
+    font-size: 0.92rem;
+    color: var(--coral-dark);
+    pointer-events: none;
+    animation: popFloat 0.7s ease forwards;
+  }
+
+  @keyframes popFloat{
+    0% { opacity: 1; transform: translate(-50%, 0); }
+    100% { opacity: 0; transform: translate(-50%, -34px); }
+  }
+
+  .drumroll{ display: none; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+  #step5.drumroll-active .drumroll{ display: flex; }
+  #step5.drumroll-active .ask-view, #step5.drumroll-active .success{ display: none; }
+
+  .drumroll .spin-dots{ display: flex; gap: 6px; }
+  .drumroll .spin-dots span{
+    width: 9px; height: 9px; border-radius: 50%; background: var(--coral);
+    animation: dotBounce 1s ease-in-out infinite;
+  }
+  .drumroll .spin-dots span:nth-child(2){ animation-delay: 0.15s; }
+  .drumroll .spin-dots span:nth-child(3){ animation-delay: 0.3s; }
+
+  @keyframes dotBounce{
+    0%, 100% { transform: translateY(0); opacity: 0.5; }
+    50% { transform: translateY(-8px); opacity: 1; }
+  }
+
+  .drumroll p{ font-family: 'Fraunces', Georgia, serif; font-style: italic; color: var(--ink-dim); font-size: 1.05rem; }
+
+  .ask-view{ display: flex; flex: 1; flex-direction: column; }
+
+  .arena{ position: relative; height: 150px; margin-bottom: 8px; }
+
+  .yes-btn{
+    position: absolute;
+    left: 50%;
+    top: 18px;
+    transform: translateX(-50%);
+    font-family: 'Nunito Sans', sans-serif;
+    font-weight: 800;
+    font-size: 1.05rem;
+    color: #fff;
+    background: linear-gradient(165deg, var(--coral), var(--coral-dark));
+    border: none;
+    border-radius: 999px;
+    padding: 14px 34px;
+    cursor: pointer;
+    box-shadow: 0 10px 24px -10px #e85d5d80;
+    z-index: 2;
+  }
+
+  .yes-btn:active{ transform: translateX(-50%) scale(0.96); }
+
+  .no-btn{
+    position: absolute;
+    left: 50%;
+    top: 92px;
+    transform: translate(-50%, 0);
+    font-family: 'Nunito Sans', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--ink-dim);
+    background: #ffffff;
+    border: 1px solid #00000014;
+    border-radius: 999px;
+    padding: 11px 24px;
+    cursor: pointer;
+    transition: left 0.28s cubic-bezier(.3,1.4,.6,1), top 0.28s cubic-bezier(.3,1.4,.6,1);
+    z-index: 1;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  .ask-caption{ min-height: 1.3em; font-size: 0.82rem; color: var(--gold); font-weight: 700; margin-top: 2px; }
+
+  .success{ display: none; flex: 1; flex-direction: column; }
+  #step5.answered .ask-view{ display: none; }
+  #step5.answered .success{ display: flex; }
+
+  .success .icon{ font-size: 2.4rem; margin-bottom: 8px; animation: pop 0.5s ease; }
+
+  @keyframes pop{
+    0%{ transform: scale(0.5); opacity: 0; }
+    70%{ transform: scale(1.15); opacity: 1; }
+    100%{ transform: scale(1); }
+  }
+
+  .success h2{ font-family: 'Fraunces', Georgia, serif; font-style: italic; font-weight: 600; font-size: 1.5rem; margin: 0 0 10px; }
+  .success p{ color: var(--ink-dim); font-size: 0.92rem; line-height: 1.5; margin: 0 0 18px; }
+
+  .note-block{ width: 100%; text-align: left; }
+
+  .note-label{
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--ink-dim);
+    margin: 0 0 8px;
+    text-align: center;
+  }
+
+  .note-text{
+    width: 100%;
+    min-height: 72px;
+    resize: vertical;
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 0.92rem;
+    color: var(--ink);
+    background: #fff;
+    border: 1.5px solid #00000014;
+    border-radius: 12px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+  }
+
+  .note-text:focus{ outline: none; border-color: var(--coral); }
+
+  .send-note-btn{
+    width: 100%;
+    margin-top: 0;
+  }
+
+  .note-status{
+    min-height: 1.3em;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--gold);
+    text-align: center;
+    margin: 10px 0 0;
+  }
+
+  .note-status.error{ color: var(--coral-dark); }
+
+  canvas.confetti{ position: fixed; inset: 0; pointer-events: none; z-index: 30; }
+
+  @media (prefers-reduced-motion: reduce){
+    .no-btn{ transition: none; }
+    .success .icon, .tap-btn.pulse, .wave-btn{ animation: none; }
+    .popup-plus{ animation: none; opacity: 0; }
+    .drumroll .spin-dots span{ animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <div class="dots-progress" id="dotsProgress">
+    <span class="dot active"></span><span class="dot"></span><span class="dot"></span>
+    <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+  </div>
+
+  <div class="card">
+    <div class="step active" data-step="0">
+      <p class="eyebrow">before the question</p>
+      <h1>tap the wave a couple times</h1>
+      <p class="sub">just to warm up</p>
+      <div class="spacer"></div>
+      <button class="wave-btn" id="waveBtn">&#128075;</button>
+      <p class="tap-caption" id="waveCaption">&nbsp;</p>
+      <div class="spacer"></div>
+      <button class="primary-btn continue-btn" id="cont0">let's go</button>
+    </div>
+
+    <div class="step" data-step="1">
+      <p class="eyebrow" id="vibeEyebrow">round 1 of 2</p>
+      <h1 id="vibeTitle">quick vibe check</h1>
+      <p class="sub" id="vibeSub">pick one &mdash; no wrong answers</p>
+      <div class="chip-row" id="chipRow"></div>
+      <p class="reaction" id="reaction1">&nbsp;</p>
+      <div class="spacer"></div>
+      <button class="primary-btn continue-btn" id="cont1">next</button>
+    </div>
+
+    <div class="step" data-step="2">
+      <p class="eyebrow">rapid fire &mdash; <span id="rfProgress">1 / 3</span></p>
+      <h1>this or that</h1>
+      <p class="sub">tap fast, don't think too hard</p>
+      <div class="versus-row" id="versusRow">
+        <button class="versus-btn" id="vOptA"><span class="vemoji"></span><span class="vlabel"></span></button>
+        <button class="versus-btn" id="vOptB"><span class="vemoji"></span><span class="vlabel"></span></button>
+      </div>
+      <p class="reaction" id="rfReaction">&nbsp;</p>
+      <div class="spacer"></div>
+      <button class="primary-btn continue-btn" id="cont2">next</button>
+    </div>
+
+    <div class="step" data-step="3">
+      <p class="eyebrow" id="foodEyebrow">food round 1 of 2</p>
+      <h1 id="foodTitle">driving snack check</h1>
+      <p class="sub" id="foodSub">what's riding shotgun in the car</p>
+      <div class="chip-row" id="foodChipRow"></div>
+      <p class="reaction" id="foodReaction">&nbsp;</p>
+      <div class="spacer"></div>
+      <button class="primary-btn continue-btn" id="cont3">next</button>
+    </div>
+
+    <div class="step" data-step="4">
+      <p class="eyebrow">last one</p>
+      <h1>charge the good-vibes meter</h1>
+      <p class="sub">tap it. don't overthink it.</p>
+      <div class="meter-wrap">
+        <div class="meter-track"><div class="meter-fill" id="meterFill"></div></div>
+        <div class="meter-pct" id="meterPct">0%</div>
+      </div>
+      <p class="meter-caption" id="meterCaption">&nbsp;</p>
+      <div class="tap-stage"><button class="tap-btn" id="tapBtn">tap</button></div>
+      <div class="spacer"></div>
+      <button class="primary-btn continue-btn" id="cont4">ok, ask me</button>
+    </div>
+
+    <div class="step" data-step="5" id="step5">
+      <div class="drumroll">
+        <div class="spin-dots"><span></span><span></span><span></span></div>
+        <p>ok&hellip; here goes</p>
+      </div>
+      <div class="ask-view">
+        <p class="eyebrow">a quick question</p>
+        <h1>want to hang out sometime?</h1>
+        <p class="sub">no pressure &mdash; just thought i'd ask properly instead of over text.</p>
+        <div class="arena" id="arena">
+          <button class="yes-btn" id="yesBtn">yes, let's</button>
+          <button class="no-btn" id="noBtn">no</button>
+        </div>
+        <p class="ask-caption" id="caption">&nbsp;</p>
+      </div>
+      <div class="success">
+        <div class="hero-emoji icon">&#127881;</div>
+        <h2>glad you said yes.</h2>
+        <p>i'll figure out the details and let you know &mdash; talk soon!</p>
+        <div class="note-block">
+          <p class="note-label">want to leave me a note? (totally optional)</p>
+          <textarea class="note-text" id="noteText" rows="3" placeholder="type anything..."></textarea>
+          <button class="primary-btn send-note-btn" id="sendNoteBtn">send</button>
+          <p class="note-status" id="noteStatus">&nbsp;</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<canvas class="confetti" id="confetti" hidden></canvas>
+
+<script>
+(function(){
+  // ---- Web3Forms setup ----
+  // 1. Go to https://web3forms.com, enter your email (sijojoshua3094@gmail.com), confirm it.
+  // 2. Copy the access key it gives you and paste it below.
+  var WEB3FORMS_ACCESS_KEY = "PASTE_YOUR_WEB3FORMS_ACCESS_KEY_HERE";
+
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var steps = Array.prototype.slice.call(document.querySelectorAll('.step'));
+  var dots = Array.prototype.slice.call(document.querySelectorAll('.dot'));
+
+  function goTo(n){
+    steps.forEach(function(s){ s.classList.toggle('active', Number(s.dataset.step) === n); });
+    dots.forEach(function(d, i){ d.classList.toggle('active', i === n); });
+  }
+
+  // step 0: wave warm-up
+  var waveBtn = document.getElementById('waveBtn');
+  var waveCaption = document.getElementById('waveCaption');
+  var cont0 = document.getElementById('cont0');
+  var waveMessages = ['hey', 'ok hi for real', "alright, let's actually start"];
+  var waveTaps = 0;
+  waveBtn.addEventListener('click', function(){
+    waveTaps++;
+    waveBtn.style.animation = 'none';
+    void waveBtn.offsetWidth;
+    waveBtn.style.animation = reduceMotion ? 'none' : 'tapPop 0.4s ease';
+    waveCaption.textContent = waveMessages[Math.min(waveTaps - 1, waveMessages.length - 1)];
+    if (waveTaps >= 3){ setTimeout(function(){ cont0.classList.add('show'); }, 500); }
+  });
+  cont0.addEventListener('click', function(){ goTo(1); });
+
+  // reusable multi-round chip quiz
+  function makeChipQuiz(opts){
+    var idx = 0;
+    function load(i){
+      var round = opts.rounds[i];
+      opts.eyebrowEl.textContent = (opts.eyebrowPrefix || 'round ') + (i + 1) + ' of ' + opts.rounds.length;
+      opts.titleEl.textContent = round.title;
+      opts.subEl.textContent = round.sub;
+      opts.reactionEl.textContent = ' ';
+      opts.contBtn.classList.remove('show');
+      opts.rowEl.innerHTML = '';
+      round.options.forEach(function(o){
+        var b = document.createElement('button');
+        b.className = 'chip';
+        b.textContent = o.label;
+        b.addEventListener('click', function(){
+          Array.prototype.forEach.call(opts.rowEl.children, function(c){ c.disabled = true; c.classList.remove('chosen'); });
+          b.classList.add('chosen');
+          opts.reactionEl.textContent = o.r;
+          setTimeout(function(){
+            if (idx < opts.rounds.length - 1){ idx++; load(idx); }
+            else { opts.contBtn.classList.add('show'); }
+          }, opts.delay || 1500);
+        });
+        opts.rowEl.appendChild(b);
+      });
+    }
+    load(0);
+  }
+
+  // step 1: vibe check
+  makeChipQuiz({
+    eyebrowEl: document.getElementById('vibeEyebrow'),
+    titleEl: document.getElementById('vibeTitle'),
+    subEl: document.getElementById('vibeSub'),
+    rowEl: document.getElementById('chipRow'),
+    reactionEl: document.getElementById('reaction1'),
+    contBtn: document.getElementById('cont1'),
+    delay: 1600,
+    rounds: [
+      {
+        title: 'quick vibe check', sub: "pick one — no wrong answers",
+        options: [
+          { label: 'coffee person', r: 'strong opinions. respect.' },
+          { label: 'tea person', r: 'sophisticated. i see you.' },
+          { label: "whatever's caffeinated", r: 'honestly, the correct answer.' }
+        ]
+      },
+      {
+        title: 'texting style check', sub: 'be honest',
+        options: [
+          { label: 'rapid-fire replies', r: 'i can keep up. good.' },
+          { label: 'thoughtful novels', r: "i'll block out reading time." },
+          { label: 'voice memos only', r: 'bold. respected, but bold.' }
+        ]
+      }
+    ]
+  });
+  document.getElementById('cont1').addEventListener('click', function(){ goTo(2); });
+
+  // step 2: rapid fire this-or-that
+  var rfQuestions = [
+    { a: { e: '🐶', l: 'dogs' }, b: { e: '🐱', l: 'cats' }, ra: 'solid.', rb: 'also valid.' },
+    { a: { e: '🌅', l: 'early mornings' }, b: { e: '🌙', l: 'late nights' }, ra: 'respectable.', rb: 'iconic.' },
+    { a: { e: '💬', l: 'texting' }, b: { e: '📞', l: 'calling' }, ra: 'same.', rb: 'brave.' }
+  ];
+  var rfIndex = 0;
+  var rfProgress = document.getElementById('rfProgress');
+  var vOptA = document.getElementById('vOptA');
+  var vOptB = document.getElementById('vOptB');
+  var rfReaction = document.getElementById('rfReaction');
+  var cont2 = document.getElementById('cont2');
+
+  function loadRF(i){
+    var q = rfQuestions[i];
+    rfProgress.textContent = (i + 1) + ' / ' + rfQuestions.length;
+    vOptA.querySelector('.vemoji').textContent = q.a.e;
+    vOptA.querySelector('.vlabel').textContent = q.a.l;
+    vOptB.querySelector('.vemoji').textContent = q.b.e;
+    vOptB.querySelector('.vlabel').textContent = q.b.l;
+    vOptA.disabled = false; vOptB.disabled = false;
+    vOptA.classList.remove('picked'); vOptB.classList.remove('picked');
+    rfReaction.textContent = ' ';
+  }
+
+  function pickRF(which){
+    var q = rfQuestions[rfIndex];
+    vOptA.disabled = true; vOptB.disabled = true;
+    if (which === 'a'){ vOptA.classList.add('picked'); rfReaction.textContent = q.ra; }
+    else { vOptB.classList.add('picked'); rfReaction.textContent = q.rb; }
+    setTimeout(function(){
+      if (rfIndex < rfQuestions.length - 1){ rfIndex++; loadRF(rfIndex); }
+      else { cont2.classList.add('show'); }
+    }, 1400);
+  }
+  vOptA.addEventListener('click', function(){ pickRF('a'); });
+  vOptB.addEventListener('click', function(){ pickRF('b'); });
+  loadRF(0);
+  cont2.addEventListener('click', function(){ goTo(3); });
+
+  // step 3: food (driving + baking themed)
+  makeChipQuiz({
+    eyebrowEl: document.getElementById('foodEyebrow'),
+    titleEl: document.getElementById('foodTitle'),
+    subEl: document.getElementById('foodSub'),
+    rowEl: document.getElementById('foodChipRow'),
+    reactionEl: document.getElementById('foodReaction'),
+    contBtn: document.getElementById('cont3'),
+    eyebrowPrefix: 'food round ',
+    delay: 1600,
+    rounds: [
+      {
+        title: 'driving snack check', sub: "what's riding shotgun in the car",
+        options: [
+          { label: 'gas station chips', r: 'respectable road-trip instinct.' },
+          { label: 'something you baked that morning', r: 'overachiever. i like it.' },
+          { label: "whatever's left in the console", r: 'chaotic, but relatable.' }
+        ]
+      },
+      {
+        title: 'say we bake something together', sub: 'pick our fate',
+        options: [
+          { label: 'cookies, extra chocolate', r: 'correct choice. no notes.' },
+          { label: 'bread, slow and serious', r: 'patient. respect the process.' },
+          { label: "whatever doesn't catch fire", r: 'low bar, high comedy potential.' }
+        ]
+      }
+    ]
+  });
+  document.getElementById('cont3').addEventListener('click', function(){ goTo(4); });
+
+  // step 4: meter game
+  var meterFill = document.getElementById('meterFill');
+  var meterPct = document.getElementById('meterPct');
+  var meterCaption = document.getElementById('meterCaption');
+  var tapStage = document.querySelector('.tap-stage');
+  var tapBtn = document.getElementById('tapBtn');
+  var cont4 = document.getElementById('cont4');
+  var pct = 0;
+
+  function captionFor(p){
+    if (p >= 100) return 'locking it in...';
+    if (p >= 90) return 'almost!!';
+    if (p >= 60) return 'getting there';
+    if (p >= 30) return 'warming up';
+    return ' ';
+  }
+
+  tapBtn.addEventListener('click', function(){
+    if (pct >= 100) return;
+    var gain = Math.floor(Math.random() * 5) + 5;
+    pct = Math.min(100, pct + gain);
+    meterFill.style.width = pct + '%';
+    meterPct.textContent = pct + '%';
+    meterCaption.textContent = captionFor(pct);
+    tapBtn.classList.remove('pulse');
+    void tapBtn.offsetWidth;
+    tapBtn.classList.add('pulse');
+    if (!reduceMotion){
+      var popup = document.createElement('span');
+      popup.className = 'popup-plus';
+      popup.textContent = '+' + gain;
+      tapStage.appendChild(popup);
+      setTimeout(function(){ popup.remove(); }, 700);
+    }
+    if (pct >= 100){
+      tapBtn.disabled = true;
+      tapBtn.textContent = '✨';
+      setTimeout(function(){
+        meterCaption.textContent = 'max power!';
+        cont4.classList.add('show');
+      }, 900);
+    }
+  });
+  cont4.addEventListener('click', function(){
+    goTo(5);
+    var step5 = document.getElementById('step5');
+    step5.classList.add('drumroll-active');
+    setTimeout(function(){ step5.classList.remove('drumroll-active'); }, reduceMotion ? 0 : 2200);
+  });
+
+  // step 5: the ask
+  var step5 = document.getElementById('step5');
+  var arena = document.getElementById('arena');
+  var yesBtn = document.getElementById('yesBtn');
+  var noBtn = document.getElementById('noBtn');
+  var caption = document.getElementById('caption');
+
+  var captions = [
+    "nice try 👀",
+    "almost had it",
+    "so close",
+    "respect the commitment, honestly",
+    "ok wow, still going",
+    "that button's just for show, unfortunately"
+  ];
+  var dodgeCount = 0;
+
+  function dodge(){
+    var arenaRect = arena.getBoundingClientRect();
+    var btnRect = noBtn.getBoundingClientRect();
+    var maxLeft = arenaRect.width - btnRect.width - 8;
+    var maxTop = arenaRect.height - btnRect.height - 8;
+    var left = Math.max(8, Math.random() * maxLeft);
+    var top = Math.max(8, Math.random() * maxTop);
+    noBtn.style.left = left + btnRect.width / 2 + 'px';
+    noBtn.style.top = top + 'px';
+    noBtn.style.transform = 'translate(-50%, 0)';
+    caption.textContent = captions[Math.min(dodgeCount, captions.length - 1)];
+    dodgeCount++;
+  }
+
+  ['pointerdown', 'mouseenter', 'touchstart', 'click'].forEach(function(evt){
+    noBtn.addEventListener(evt, function(e){
+      e.preventDefault();
+      dodge();
+    }, { passive: false });
+  });
+
+  yesBtn.addEventListener('click', function(){
+    step5.classList.add('answered');
+    launchConfetti();
+  });
+
+  // note-to-me form -> emailed via Web3Forms
+  var noteText = document.getElementById('noteText');
+  var sendNoteBtn = document.getElementById('sendNoteBtn');
+  var noteStatus = document.getElementById('noteStatus');
+
+  sendNoteBtn.addEventListener('click', function(){
+    var message = noteText.value.trim();
+    if (!message){
+      noteStatus.textContent = 'type something first :)';
+      noteStatus.classList.add('error');
+      return;
+    }
+    if (!WEB3FORMS_ACCESS_KEY || WEB3FORMS_ACCESS_KEY.indexOf('PASTE_') === 0){
+      noteStatus.textContent = 'form not set up yet — tell him directly for now!';
+      noteStatus.classList.add('error');
+      return;
+    }
+    noteStatus.classList.remove('error');
+    noteStatus.textContent = 'sending...';
+    sendNoteBtn.disabled = true;
+
+    fetch('https://api.web3forms.com/submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({
+        access_key: WEB3FORMS_ACCESS_KEY,
+        subject: 'She said yes! And left you a note',
+        from_name: 'Hang Out Page',
+        message: message
+      })
+    })
+      .then(function(res){ return res.json(); })
+      .then(function(data){
+        if (data.success){
+          noteStatus.textContent = 'sent 💌';
+          noteText.disabled = true;
+        } else {
+          noteStatus.textContent = "couldn't send — try again?";
+          noteStatus.classList.add('error');
+          sendNoteBtn.disabled = false;
+        }
+      })
+      .catch(function(){
+        noteStatus.textContent = "couldn't send — check your connection and try again?";
+        noteStatus.classList.add('error');
+        sendNoteBtn.disabled = false;
+      });
+  });
+
+  // confetti
+  var confettiCanvas = document.getElementById('confetti');
+  var cctx = confettiCanvas.getContext('2d');
+  var particles = [];
+  var colors = ['#ff7a7a', '#ffb84d', '#ffd9d9', '#fffaf4'];
+  var rafId = null;
+
+  function resizeConfetti(){
+    confettiCanvas.width = window.innerWidth;
+    confettiCanvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resizeConfetti);
+  resizeConfetti();
+
+  function launchConfetti(){
+    if (reduceMotion) return;
+    confettiCanvas.hidden = false;
+    particles = [];
+    for (var i = 0; i < 90; i++){
+      particles.push({
+        x: confettiCanvas.width / 2 + (Math.random() - 0.5) * 120,
+        y: confettiCanvas.height * 0.35,
+        vx: (Math.random() - 0.5) * 8,
+        vy: Math.random() * -9 - 3,
+        size: Math.random() * 6 + 3,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rot: Math.random() * Math.PI,
+        vr: (Math.random() - 0.5) * 0.3,
+        life: 0
+      });
+    }
+    if (rafId) cancelAnimationFrame(rafId);
+    tick();
+  }
+
+  function tick(){
+    cctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+    var alive = false;
+    particles.forEach(function(p){
+      p.vy += 0.22;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.rot += p.vr;
+      p.life++;
+      if (p.life < 150 && p.y < confettiCanvas.height + 40){
+        alive = true;
+        cctx.save();
+        cctx.translate(p.x, p.y);
+        cctx.rotate(p.rot);
+        cctx.fillStyle = p.color;
+        cctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+        cctx.restore();
+      }
+    });
+    if (alive){
+      rafId = requestAnimationFrame(tick);
+    } else {
+      cctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      confettiCanvas.hidden = true;
+    }
+  }
+})();
+</script>
+</body>
+</html>
